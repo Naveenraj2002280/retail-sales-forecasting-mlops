@@ -175,3 +175,54 @@ class ValidationError:
     NULL_REQUIRED_FIELD: str = "null_required_field"
     OUT_OF_RANGE: str = "out_of_range"
     INVALID_STATUS: str = "invalid_status"
+
+
+# ---------------------------------------------------------------------------
+# Ingestion layer constants – added in feature/data-ingestion
+# ---------------------------------------------------------------------------
+
+
+class BronzeTable:
+    """Delta table names for the bronze layer."""
+
+    PRODUCTS: str = "bronze_products"
+    STORES: str = "bronze_stores"
+    CUSTOMERS: str = "bronze_customers"
+    SUPPLIERS: str = "bronze_suppliers"
+    SALES: str = "bronze_sales"
+    INVENTORY: str = "bronze_inventory"
+    PROMOTIONS: str = "bronze_promotions"
+    HOLIDAYS: str = "bronze_holidays"
+
+
+class IngestionStatus:
+    """Per-dataset ingestion result labels."""
+
+    SUCCESS: str = "SUCCESS"
+    FAILED: str = "FAILED"
+    SKIPPED: str = "SKIPPED"
+    SCHEMA_MISMATCH: str = "SCHEMA_MISMATCH"
+    QUALITY_FAILED: str = "QUALITY_FAILED"
+
+
+class QualityCheckType:
+    """Data quality check category labels."""
+
+    NULL_CHECK: str = "null_check"
+    DUPLICATE_CHECK: str = "duplicate_check"
+    RANGE_CHECK: str = "range_check"
+    FOREIGN_KEY_CHECK: str = "foreign_key_check"
+    DATE_VALIDITY_CHECK: str = "date_validity_check"
+    NEGATIVE_VALUE_CHECK: str = "negative_value_check"
+    SCHEMA_VALIDATION: str = "schema_validation"
+
+
+class SparkConfig:
+    """Spark configuration key constants."""
+
+    SHUFFLE_PARTITIONS: str = "spark.sql.shuffle.partitions"
+    AQE_ENABLED: str = "spark.sql.adaptive.enabled"
+    DELTA_EXTENSIONS: str = "spark.sql.extensions"
+    DELTA_CATALOG: str = "spark.sql.catalog.spark_catalog"
+    DELTA_EXTENSION_CLASS: str = "io.delta.sql.DeltaSparkSessionExtension"
+    DELTA_CATALOG_CLASS: str = "org.apache.spark.sql.delta.catalog.DeltaCatalog"

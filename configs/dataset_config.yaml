@@ -271,3 +271,294 @@ holidays:
     - "High"
     - "Medium"
     - "Low"
+
+
+# =============================================================================
+# Data Ingestion – Schema definitions and per-dataset ingestion settings
+# Added in feature/data-ingestion branch.
+# Each dataset entry defines:
+#   source_file    – CSV file name under data/raw/
+#   bronze_table   – Delta table name under data/bronze/
+#   partition_by   – list of columns to partition the Delta table on
+#   primary_key    – column used for duplicate / uniqueness checks
+#   required_cols  – columns that must be non-null after ingestion
+#   date_cols      – columns to cast to DateType
+#   numeric_cols   – columns to cast to the specified Spark SQL type
+#   foreign_keys   – FK integrity rules: {column, reference_table, ref_column}
+#   schema         – explicit Spark DDL schema string
+# =============================================================================
+
+ingestion:
+
+  products:
+    source_file: "products.csv"
+    bronze_table: "bronze_products"
+    bronze_path: "products"
+    partition_by:
+      - "category"
+    primary_key: "product_id"
+    required_cols:
+      - "product_id"
+      - "product_name"
+      - "category"
+      - "unit_price"
+      - "unit_cost"
+      - "status"
+    date_cols:
+      - "created_at"
+    numeric_cols:
+      unit_price: "double"
+      unit_cost: "double"
+      reorder_point: "integer"
+      max_stock: "integer"
+      lead_time_days: "integer"
+      weight_kg: "double"
+    schema: >
+      product_id STRING,
+      product_name STRING,
+      category STRING,
+      subcategory STRING,
+      supplier_id STRING,
+      unit_price DOUBLE,
+      unit_cost DOUBLE,
+      reorder_point INT,
+      max_stock INT,
+      lead_time_days INT,
+      weight_kg DOUBLE,
+      is_perishable BOOLEAN,
+      status STRING,
+      created_at DATE
+
+  stores:
+    source_file: "stores.csv"
+    bronze_table: "bronze_stores"
+    bronze_path: "stores"
+    partition_by:
+      - "region"
+    primary_key: "store_id"
+    required_cols:
+      - "store_id"
+      - "store_name"
+      - "region"
+      - "store_type"
+      - "status"
+    date_cols:
+      - "open_date"
+    numeric_cols:
+      store_size_sqft: "integer"
+      employee_count: "integer"
+    schema: >
+      store_id STRING,
+      store_name STRING,
+      region STRING,
+      store_type STRING,
+      city STRING,
+      state STRING,
+      zip_code STRING,
+      store_size_sqft INT,
+      employee_count INT,
+      status STRING,
+      open_date DATE
+
+  customers:
+    source_file: "customers.csv"
+    bronze_table: "bronze_customers"
+    bronze_path: "customers"
+    partition_by:
+      - "segment"
+    primary_key: "customer_id"
+    required_cols:
+      - "customer_id"
+      - "segment"
+      - "loyalty_tier"
+      - "status"
+    date_cols:
+      - "registration_date"
+    numeric_cols:
+      age: "integer"
+    schema: >
+      customer_id STRING,
+      first_name STRING,
+      last_name STRING,
+      email STRING,
+      phone STRING,
+      gender STRING,
+      age INT,
+      segment STRING,
+      loyalty_tier STRING,
+      registration_date DATE,
+      status STRING
+
+  suppliers:
+    source_file: "suppliers.csv"
+    bronze_table: "bronze_suppliers"
+    bronze_path: "suppliers"
+    partition_by: []
+    primary_key: "supplier_id"
+    required_cols:
+      - "supplier_id"
+      - "supplier_name"
+      - "status"
+    date_cols: []
+    numeric_cols:
+      rating: "double"
+      lead_time_days: "integer"
+    schema: >
+      supplier_id STRING,
+      supplier_name STRING,
+      contact_name STRING,
+      contact_email STRING,
+      category STRING,
+      payment_terms STRING,
+      rating DOUBLE,
+      lead_time_days INT,
+      status STRING
+
+  holidays:
+    source_file: "holidays.csv"
+    bronze_table: "bronze_holidays"
+    bronze_path: "holidays"
+    partition_by:
+      - "holiday_type"
+    primary_key: "holiday_id"
+    required_cols:
+      - "holiday_id"
+      - "holiday_name"
+      - "date"
+    date_cols:
+      - "date"
+    numeric_cols: {}
+    schema: >
+      holiday_id STRING,
+      holiday_name STRING,
+      date DATE,
+      holiday_type STRING,
+      impact_level STRING,
+      is_recurring BOOLEAN
+
+  promotions:
+    source_file: "promotions.csv"
+    bronze_table: "bronze_promotions"
+    bronze_path: "promotions"
+    partition_by:
+      - "status"
+    primary_key: "promotion_id"
+    required_cols:
+      - "promotion_id"
+      - "promotion_name"
+      - "start_date"
+      - "end_date"
+    date_cols:
+      - "start_date"
+      - "end_date"
+    numeric_cols:
+      discount_percentage: "double"
+      min_purchase_amount: "double"
+      max_uses: "integer"
+      current_uses: "integer"
+    schema: >
+      promotion_id STRING,
+      promotion_name STRING,
+      promotion_type STRING,
+      discount_percentage DOUBLE,
+      min_purchase_amount DOUBLE,
+      max_uses INT,
+      current_uses INT,
+      start_date DATE,
+      end_date DATE,
+      status STRING
+
+  sales:
+    source_file: "sales.csv"
+    bronze_table: "bronze_sales"
+    bronze_path: "sales"
+    partition_by:
+      - "sale_date"
+    primary_key: "sale_id"
+    required_cols:
+      - "sale_id"
+      - "product_id"
+      - "store_id"
+      - "customer_id"
+      - "sale_date"
+      - "quantity"
+      - "total_amount"
+    date_cols:
+      - "sale_date"
+    numeric_cols:
+      quantity: "integer"
+      unit_price_at_sale: "double"
+      discount_rate: "double"
+      discount_amount: "double"
+      gross_amount: "double"
+      net_amount: "double"
+      tax_amount: "double"
+      total_amount: "double"
+    foreign_keys:
+      - column: "product_id"
+        reference_table: "bronze_products"
+        reference_column: "product_id"
+      - column: "store_id"
+        reference_table: "bronze_stores"
+        reference_column: "store_id"
+      - column: "customer_id"
+        reference_table: "bronze_customers"
+        reference_column: "customer_id"
+    schema: >
+      sale_id STRING,
+      product_id STRING,
+      store_id STRING,
+      customer_id STRING,
+      sale_date DATE,
+      quantity INT,
+      unit_price_at_sale DOUBLE,
+      discount_rate DOUBLE,
+      discount_amount DOUBLE,
+      gross_amount DOUBLE,
+      net_amount DOUBLE,
+      tax_amount DOUBLE,
+      total_amount DOUBLE,
+      payment_method STRING,
+      channel STRING,
+      is_return BOOLEAN,
+      status STRING
+
+  inventory:
+    source_file: "inventory.csv"
+    bronze_table: "bronze_inventory"
+    bronze_path: "inventory"
+    partition_by:
+      - "snapshot_date"
+    primary_key: "inventory_id"
+    required_cols:
+      - "inventory_id"
+      - "product_id"
+      - "store_id"
+      - "snapshot_date"
+      - "quantity_on_hand"
+    date_cols:
+      - "snapshot_date"
+      - "last_restock_date"
+    numeric_cols:
+      quantity_on_hand: "integer"
+      quantity_reserved: "integer"
+      quantity_available: "integer"
+    foreign_keys:
+      - column: "product_id"
+        reference_table: "bronze_products"
+        reference_column: "product_id"
+      - column: "store_id"
+        reference_table: "bronze_stores"
+        reference_column: "store_id"
+    schema: >
+      inventory_id STRING,
+      product_id STRING,
+      store_id STRING,
+      snapshot_date DATE,
+      quantity_on_hand INT,
+      quantity_reserved INT,
+      quantity_available INT,
+      last_restock_date DATE,
+      reorder_triggered BOOLEAN,
+      location STRING,
+      status STRING

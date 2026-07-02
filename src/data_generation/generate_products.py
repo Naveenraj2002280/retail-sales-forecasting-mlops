@@ -169,7 +169,7 @@ class ProductGenerator(BaseGenerator):
             active_ratio if s == "Active" else inactive_weight
             for s in statuses
         ]
-        chosen_statuses = self._rng.choice(statuses, size=n, p=status_probs)
+        chosen_statuses = self._rng.choice(statuses, size=n, p=np.array(status_probs, dtype=float))
 
         # Timestamps
         start_ts = pd.Timestamp("2018-01-01")

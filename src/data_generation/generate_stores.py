@@ -132,7 +132,7 @@ class StoreGenerator(BaseGenerator):
         status_probs = [
             open_ratio if s == "Open" else closed_weight for s in statuses
         ]
-        chosen_statuses = self._rng.choice(statuses, size=n, p=status_probs)
+        chosen_statuses = self._rng.choice(statuses, size=n, p=np.array(status_probs, dtype=float))
 
         # Created timestamp (always after open date)
         created_at = [

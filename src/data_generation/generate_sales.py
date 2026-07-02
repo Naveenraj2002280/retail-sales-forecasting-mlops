@@ -221,7 +221,7 @@ class SalesGenerator(BaseGenerator):
                 status_weights.append(0.01)
             else:
                 status_weights.append(0.01)
-        chosen_statuses = self._rng.choice(statuses, size=n, p=status_weights)
+        chosen_statuses = self._rng.choice(statuses, size=n, p=np.array(status_weights, dtype=float))
 
         self._df = pd.DataFrame(
             {

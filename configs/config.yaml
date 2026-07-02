@@ -72,3 +72,47 @@ csv:
 logging:
   config_file: "configs/logging.yaml"
   default_level: "INFO"
+
+# ---------------------------------------------------------------------------
+# Data Ingestion – feature/data-ingestion branch
+# ---------------------------------------------------------------------------
+ingestion:
+  # Bronze layer output root (Delta tables written here)
+  bronze_base_path: "data/bronze"
+
+  # Spark session settings
+  spark:
+    app_name: "RetailSalesForecasting-Ingestion"
+    master: "local[*]"
+    shuffle_partitions: 8
+    adaptive_query_execution: true
+    log_level: "WARN"
+
+  # Global CSV read options (overridden per-dataset in dataset_config.yaml)
+  csv:
+    header: true
+    infer_schema: false     # always apply explicit schema
+    delimiter: ","
+    encoding: "UTF-8"
+    mode: "PERMISSIVE"      # PERMISSIVE | DROPMALFORMED | FAILFAST
+
+  # Write options for Delta tables
+  delta:
+    write_mode: "overwrite"          # overwrite | append
+    merge_schema: true
+
+  # Quality check thresholds
+  quality:
+    max_null_ratio: 0.05             # fail if >5 % nulls in any required column
+    max_duplicate_ratio: 0.01        # fail if >1 % duplicates in PK column
+
+  # Datasets to ingest (order matters: masters before transactions)
+  datasets:
+    - products
+    - stores
+    - customers
+    - suppliers
+    - holidays
+    - promotions
+    - sales
+    - inventory

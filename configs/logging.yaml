@@ -79,3 +79,11 @@ loggers:
       - console
       - file_handler
     propagate: false
+
+  src.data_ingestion:
+    level: DEBUG
+    handlers:
+      - console
+      - file_handler
+      - error_file_handler
+    propagate: false

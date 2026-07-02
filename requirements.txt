@@ -1,6 +1,6 @@
 # =============================================================================
 # requirements.txt
-# Retail Sales Forecasting MLOps – feature/data-generation branch
+# Retail Sales Forecasting MLOps – feature/data-ingestion branch
 #
 # Pin exact versions to ensure fully reproducible builds across all
 # environments (local, CI, Databricks).

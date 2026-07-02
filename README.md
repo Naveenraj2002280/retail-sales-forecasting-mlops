@@ -117,8 +117,8 @@ retail-sales-forecasting-mlops/
 
 | Branch                        | Scope                                              | Status        |
 |-------------------------------|----------------------------------------------------|---------------|
-| `feature/data-generation`     | Synthetic dataset generation framework             | **Current**   |
-| `feature/data-ingestion`      | Load raw CSVs into Delta Lake bronze tables        | Planned       |
+| `feature/data-generation`     | Synthetic dataset generation framework             | ✅ Complete   |
+| `feature/data-ingestion`      | Load raw CSVs into Delta Lake bronze tables        | **Current**   |
 | `feature/feature-engineering` | PySpark feature pipelines, feature store           | Planned       |
 | `feature/model-training`      | MLflow experiment tracking, model training         | Planned       |
 | `feature/prediction-pipeline` | Batch and real-time inference                      | Planned       |
@@ -362,3 +362,235 @@ Test structure:
 ---
 
 *Built to enterprise standards – designed so that every future branch (data ingestion, feature engineering, model training, prediction pipeline, dashboard) can be added without modifying the existing codebase.*
+
+---
+
+## Feature Branch: data-ingestion
+
+### Architecture Overview
+
+The ingestion pipeline implements a **Medallion Architecture** bronze layer using PySpark and Delta Lake. Raw CSV files generated in the previous branch are read, validated, cleaned, and written as Delta tables under `data/bronze/`.
+
+```
+data/raw/*.csv
+    │
+    ▼  [CSVReader]
+Raw Spark DataFrame
+    │
+    ▼  [SchemaValidator]
+Schema-validated DataFrame
+    │
+    ▼  [DataQualityChecker]
+Quality Report (null ratio, duplicate ratio, FK checks)
+    │
+    ▼  [DataCleaner]
+Cleaned DataFrame
+  ├── snake_case column names
+  ├── trimmed strings
+  ├── duplicates removed
+  ├── types cast (numeric, date, boolean)
+    │
+    ▼  [DeltaWriter]
+data/bronze/<dataset>/  ←  Delta table (partitioned)
+```
+
+### Pipeline Flow
+
+1. **SparkSessionFactory** — Creates a single Spark session from YAML config with Delta Lake extensions enabled.
+2. **CSVReader** — Reads any CSV with an explicit DDL schema from `dataset_config.yaml`. Raises `DataSourceNotFoundException` or `EmptyDatasetException` on failure.
+3. **SchemaValidator** — Checks required columns are present, detects type mismatches, raises `SchemaValidationException` on hard failures.
+4. **DataQualityChecker** — Runs null ratio, duplicate ratio, negative-value, and date validity checks. Returns a structured `QualityReport`.
+5. **DataCleaner** — Standardises column names, trims strings, removes duplicates, casts types.
+6. **DeltaWriter** — Writes the cleaned DataFrame to a partitioned Delta table in the bronze layer.
+7. **IngestionPipeline** — Thin coordinator that sequences steps 2–6 for a single dataset and returns a `PipelineResult`.
+8. **IngestionManager** — Iterates all configured datasets through the pipeline and prints the final summary table.
+9. **BronzeLoader** — Read-only access to bronze tables for downstream pipelines.
+
+### Folder Structure
+
+```
+src/data_ingestion/
+├── __init__.py              # Package exports
+├── spark_session.py         # SparkSessionFactory (config-driven, Delta-enabled)
+├── csv_reader.py            # CSVReader (DDL schema, error handling)
+├── schema_validator.py      # SchemaValidator + ValidationReport DTO
+├── data_quality.py          # DataQualityChecker + QualityReport DTO
+├── data_cleaner.py          # DataCleaner (cast, trim, dedup, boolean)
+├── delta_writer.py          # DeltaWriter (partition, merge schema)
+├── bronze_loader.py         # BronzeLoader (read-layer for downstream)
+├── ingestion_pipeline.py    # IngestionPipeline (single-dataset coordinator)
+├── ingestion_manager.py     # IngestionManager (multi-dataset orchestrator)
+└── exceptions.py            # Custom exception hierarchy
+
+scripts/
+└── run_ingestion.py         # Main entry-point with CLI args
+
+tests/
+├── conftest_ingestion.py    # SparkSession + sample DataFrame fixtures
+├── test_spark_session.py    # SparkSessionFactory unit tests
+├── test_csv_reader.py       # CSVReader unit tests
+├── test_schema_validator.py # SchemaValidator unit tests
+├── test_data_quality.py     # DataQualityChecker unit tests
+├── test_data_cleaner.py     # DataCleaner unit tests
+└── test_delta_writer.py     # DeltaWriter unit tests
+
+data/
+├── raw/                     # Input: CSV files from data-generation branch
+└── bronze/                  # Output: Delta tables (partitioned)
+    ├── products/
+    ├── stores/
+    ├── customers/
+    ├── suppliers/
+    ├── holidays/
+    ├── promotions/
+    ├── sales/
+    └── inventory/
+```
+
+### Configuration
+
+All ingestion settings live in `configs/config.yaml` under the `ingestion:` key.  No values are hardcoded in Python.
+
+```yaml
+ingestion:
+  bronze_base_path: "data/bronze"
+  spark:
+    app_name: "RetailSalesForecasting-Ingestion"
+    master: "local[*]"
+    shuffle_partitions: 8
+    adaptive_query_execution: true
+  csv:
+    header: true
+    infer_schema: false
+    delimiter: ","
+    mode: "PERMISSIVE"
+  delta:
+    write_mode: "overwrite"
+    merge_schema: true
+  quality:
+    max_null_ratio: 0.05
+    max_duplicate_ratio: 0.01
+  datasets:
+    - products
+    - stores
+    - customers
+    - suppliers
+    - holidays
+    - promotions
+    - sales
+    - inventory
+```
+
+Dataset-specific schema definitions, partition columns, primary keys, and FK rules live in `configs/dataset_config.yaml` under the `ingestion:` key.
+
+### How to Execute
+
+#### Prerequisites
+
+```bash
+# 1 — Generate raw CSVs (if not already done)
+python scripts/run_data_generation.py
+
+# 2 — Install dependencies (if not already installed)
+pip install -r requirements.txt
+```
+
+#### Run full ingestion pipeline
+
+```bash
+python scripts/run_ingestion.py
+```
+
+#### Run specific datasets only
+
+```bash
+python scripts/run_ingestion.py --datasets products stores sales
+```
+
+#### Custom config paths
+
+```bash
+python scripts/run_ingestion.py \
+    --config configs/config.yaml \
+    --dataset-config configs/dataset_config.yaml
+```
+
+#### Expected output
+
+```
+2024-01-15 09:05:00 | INFO | IngestionManager | ======================================================================
+2024-01-15 09:05:00 | INFO | IngestionManager | Retail Sales Forecasting – Data Ingestion Pipeline
+2024-01-15 09:05:00 | INFO | IngestionManager | Datasets to ingest (8): products, stores, customers, ...
+...
+2024-01-15 09:08:00 | INFO | IngestionManager | DATA INGESTION PIPELINE SUMMARY
+2024-01-15 09:08:00 | INFO | IngestionManager |   Dataset               Status              Rows       Time(s)
+2024-01-15 09:08:00 | INFO | IngestionManager |   products              SUCCESS              200      12.34  ✓
+2024-01-15 09:08:00 | INFO | IngestionManager |   stores                SUCCESS               50       3.21  ✓
+2024-01-15 09:08:00 | INFO | IngestionManager |   customers             SUCCESS             5000      18.45  ✓
+2024-01-15 09:08:00 | INFO | IngestionManager |   ...
+2024-01-15 09:08:00 | INFO | IngestionManager |   Overall result: ALL PASSED ✓
+```
+
+### Expected Output
+
+After execution, Delta tables are written to `data/bronze/`:
+
+```
+data/bronze/
+├── products/           ← Partitioned by category
+├── stores/             ← Partitioned by region
+├── customers/          ← Partitioned by segment
+├── suppliers/          ← No partitioning
+├── holidays/           ← Partitioned by holiday_type
+├── promotions/         ← Partitioned by status
+├── sales/              ← Partitioned by sale_date
+└── inventory/          ← Partitioned by snapshot_date
+```
+
+Each directory contains Delta format files (`part-*.snappy.parquet`) and a `_delta_log/` transaction log.
+
+### Running Tests
+
+```bash
+# Run all ingestion tests
+pytest tests/test_spark_session.py tests/test_csv_reader.py \
+       tests/test_schema_validator.py tests/test_data_quality.py \
+       tests/test_data_cleaner.py tests/test_delta_writer.py -v
+
+# Run with coverage
+pytest tests/test_spark_session.py tests/test_csv_reader.py \
+       tests/test_schema_validator.py tests/test_data_quality.py \
+       tests/test_data_cleaner.py tests/test_delta_writer.py \
+       -v --cov=src/data_ingestion --cov-report=term-missing
+```
+
+### Custom Exception Hierarchy
+
+```
+IngestionException
+├── DataSourceNotFoundException   – CSV file not found
+├── EmptyDatasetException         – CSV has zero data rows
+├── SchemaValidationException     – required columns missing
+├── DataQualityException          – quality threshold breached
+├── DeltaWriteException           – Delta write/read failure
+└── SparkSessionException         – Spark session failure
+```
+
+### Reading Bronze Tables (Downstream)
+
+The `BronzeLoader` class provides a clean read interface for the next branch (`feature/feature-engineering`):
+
+```python
+from src.data_ingestion.bronze_loader import BronzeLoader
+from src.common.yaml_loader import load_config
+
+config = load_config("configs/config.yaml")
+dataset_config = load_config("configs/dataset_config.yaml")
+
+loader = BronzeLoader(spark, config, dataset_config)
+products_df = loader.load("products")
+sales_df    = loader.load("sales")
+
+# Or load everything at once
+all_tables = loader.load_all()
+```

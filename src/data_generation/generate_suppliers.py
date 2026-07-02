@@ -110,7 +110,7 @@ class SupplierGenerator(BaseGenerator):
         status_probs = [
             active_ratio if s == "Active" else inactive_wt for s in statuses
         ]
-        chosen_statuses = self._rng.choice(statuses, size=n, p=status_probs)
+        chosen_statuses = self._rng.choice(statuses, size=n, p=np.array(status_probs, dtype=float))
 
         start_ts = pd.Timestamp("2015-01-01")
         end_ts = pd.Timestamp("2021-12-31")
