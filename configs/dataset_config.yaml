@@ -1,0 +1,273 @@
+# =============================================================================
+# dataset_config.yaml
+# Domain-specific configuration for every synthetic dataset.
+# All categorical values, value ranges, and business rules that drive the
+# data generators live here – never inside Python source files.
+# =============================================================================
+
+# ---------------------------------------------------------------------------
+# Products dataset
+# ---------------------------------------------------------------------------
+products:
+  categories:
+    - "Electronics"
+    - "Clothing"
+    - "Groceries"
+    - "Home & Garden"
+    - "Sports & Outdoors"
+    - "Toys & Games"
+    - "Health & Beauty"
+    - "Automotive"
+    - "Books & Media"
+    - "Office Supplies"
+  subcategory_map:
+    Electronics:       ["Smartphones", "Laptops", "Tablets", "Cameras", "Accessories"]
+    Clothing:          ["Men's Wear", "Women's Wear", "Kids' Wear", "Footwear", "Accessories"]
+    Groceries:         ["Fresh Produce", "Dairy", "Beverages", "Snacks", "Frozen Foods"]
+    Home & Garden:     ["Furniture", "Bedding", "Kitchen", "Garden Tools", "Lighting"]
+    Sports & Outdoors: ["Fitness", "Camping", "Team Sports", "Water Sports", "Cycling"]
+    Toys & Games:      ["Board Games", "Action Figures", "Educational", "Outdoor Play", "Video Games"]
+    Health & Beauty:   ["Skincare", "Haircare", "Vitamins", "Personal Care", "Fragrances"]
+    Automotive:        ["Car Care", "Parts", "Tools", "Electronics", "Accessories"]
+    Books & Media:     ["Fiction", "Non-Fiction", "Children's", "Academic", "Music & DVD"]
+    Office Supplies:   ["Stationery", "Printing", "Furniture", "Technology", "Storage"]
+  price_range:
+    min: 1.99
+    max: 1999.99
+  cost_margin_range:       # cost = price * (1 - margin); margin in [min, max]
+    min: 0.20
+    max: 0.60
+  reorder_point_range:
+    min: 10
+    max: 200
+  max_stock_range:
+    min: 100
+    max: 2000
+  lead_time_days_range:
+    min: 1
+    max: 30
+  weight_kg_range:
+    min: 0.1
+    max: 50.0
+  statuses:
+    - "Active"
+    - "Discontinued"
+    - "Seasonal"
+  active_ratio: 0.85          # 85 % of products are Active
+
+# ---------------------------------------------------------------------------
+# Stores dataset
+# ---------------------------------------------------------------------------
+stores:
+  regions:
+    - "North"
+    - "South"
+    - "East"
+    - "West"
+    - "Central"
+  store_types:
+    - "Superstore"
+    - "Express"
+    - "Online"
+    - "Warehouse"
+    - "Specialty"
+  store_size_sqft_range:
+    min: 2000
+    max: 150000
+  employee_count_range:
+    min: 10
+    max: 500
+  statuses:
+    - "Open"
+    - "Closed"
+    - "Renovating"
+  open_ratio: 0.90
+
+# ---------------------------------------------------------------------------
+# Customers dataset
+# ---------------------------------------------------------------------------
+customers:
+  segments:
+    - "Premium"
+    - "Standard"
+    - "Budget"
+  genders:
+    - "Male"
+    - "Female"
+    - "Non-Binary"
+    - "Prefer not to say"
+  age_range:
+    min: 18
+    max: 80
+  loyalty_tier:
+    - "Gold"
+    - "Silver"
+    - "Bronze"
+    - "None"
+  statuses:
+    - "Active"
+    - "Inactive"
+    - "Churned"
+  active_ratio: 0.75
+
+# ---------------------------------------------------------------------------
+# Suppliers dataset
+# ---------------------------------------------------------------------------
+suppliers:
+  categories:          # which product categories each supplier can serve
+    - "Electronics"
+    - "Clothing"
+    - "Groceries"
+    - "Home & Garden"
+    - "Sports & Outdoors"
+    - "Toys & Games"
+    - "Health & Beauty"
+    - "Automotive"
+    - "Books & Media"
+    - "Office Supplies"
+  payment_terms:
+    - "Net 30"
+    - "Net 60"
+    - "Net 90"
+    - "COD"
+  rating_range:
+    min: 1.0
+    max: 5.0
+  lead_time_days_range:
+    min: 1
+    max: 60
+  statuses:
+    - "Active"
+    - "Inactive"
+    - "Suspended"
+  active_ratio: 0.90
+
+# ---------------------------------------------------------------------------
+# Sales dataset
+# ---------------------------------------------------------------------------
+sales:
+  quantity_range:
+    min: 1
+    max: 50
+  discount_rate_range:
+    min: 0.0
+    max: 0.40
+  return_rate: 0.05            # 5 % of transactions are returns
+  payment_methods:
+    - "Cash"
+    - "Credit Card"
+    - "Debit Card"
+    - "Mobile Pay"
+    - "Gift Card"
+  channels:
+    - "In-Store"
+    - "Online"
+    - "Mobile App"
+    - "Phone"
+  statuses:
+    - "Completed"
+    - "Returned"
+    - "Cancelled"
+    - "Pending"
+
+# ---------------------------------------------------------------------------
+# Inventory dataset
+# ---------------------------------------------------------------------------
+inventory:
+  quantity_on_hand_range:
+    min: 0
+    max: 5000
+  quantity_reserved_range:
+    min: 0
+    max: 500
+  reorder_triggered_ratio: 0.15   # 15 % of rows have reorder_triggered = True
+  locations:
+    - "Aisle A"
+    - "Aisle B"
+    - "Aisle C"
+    - "Warehouse Zone 1"
+    - "Warehouse Zone 2"
+    - "Cold Storage"
+    - "Stockroom"
+
+# ---------------------------------------------------------------------------
+# Promotions dataset
+# ---------------------------------------------------------------------------
+promotions:
+  types:
+    - "Percentage Discount"
+    - "Buy One Get One"
+    - "Fixed Amount Off"
+    - "Free Shipping"
+    - "Bundle Deal"
+    - "Flash Sale"
+    - "Loyalty Reward"
+  discount_percentage_range:
+    min: 5
+    max: 70
+  min_purchase_amount_range:
+    min: 0
+    max: 500
+  duration_days_range:
+    min: 1
+    max: 60
+  statuses:
+    - "Active"
+    - "Expired"
+    - "Scheduled"
+    - "Cancelled"
+
+# ---------------------------------------------------------------------------
+# Holidays dataset
+# ---------------------------------------------------------------------------
+holidays:
+  # Fixed-date holidays (MM-DD)
+  fixed_holidays:
+    - name: "New Year's Day"
+      month: 1
+      day: 1
+    - name: "Independence Day"
+      month: 7
+      day: 4
+    - name: "Christmas Day"
+      month: 12
+      day: 25
+    - name: "Christmas Eve"
+      month: 12
+      day: 24
+    - name: "New Year's Eve"
+      month: 12
+      day: 31
+    - name: "Valentine's Day"
+      month: 2
+      day: 14
+    - name: "Halloween"
+      month: 10
+      day: 31
+  # Variable holidays (manually listed for the configured date range)
+  variable_holidays:
+    - name: "Thanksgiving"
+      dates: ["2022-11-24", "2023-11-23", "2024-11-28"]
+    - name: "Black Friday"
+      dates: ["2022-11-25", "2023-11-24", "2024-11-29"]
+    - name: "Cyber Monday"
+      dates: ["2022-11-28", "2023-11-27", "2024-12-02"]
+    - name: "Labor Day"
+      dates: ["2022-09-05", "2023-09-04", "2024-09-02"]
+    - name: "Memorial Day"
+      dates: ["2022-05-30", "2023-05-29", "2024-05-27"]
+    - name: "Easter"
+      dates: ["2022-04-17", "2023-04-09", "2024-03-31"]
+    - name: "Mother's Day"
+      dates: ["2022-05-08", "2023-05-14", "2024-05-12"]
+    - name: "Father's Day"
+      dates: ["2022-06-19", "2023-06-18", "2024-06-16"]
+  holiday_types:
+    - "Federal Holiday"
+    - "Retail Event"
+    - "Cultural Event"
+    - "Seasonal Event"
+  impact_levels:
+    - "High"
+    - "Medium"
+    - "Low"

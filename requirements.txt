@@ -1,0 +1,67 @@
+# =============================================================================
+# requirements.txt
+# Retail Sales Forecasting MLOps – feature/data-generation branch
+#
+# Pin exact versions to ensure fully reproducible builds across all
+# environments (local, CI, Databricks).
+# =============================================================================
+
+# ---------------------------------------------------------------------------
+# Core data stack
+# ---------------------------------------------------------------------------
+numpy==1.26.4
+pandas==2.2.2
+
+# ---------------------------------------------------------------------------
+# Configuration & serialisation
+# ---------------------------------------------------------------------------
+PyYAML==6.0.1
+
+# ---------------------------------------------------------------------------
+# Testing
+# ---------------------------------------------------------------------------
+pytest==8.2.2
+pytest-cov==5.0.0
+
+# ---------------------------------------------------------------------------
+# Code quality (optional – enforced in CI)
+# ---------------------------------------------------------------------------
+ruff==0.4.9
+mypy==1.10.0
+
+# ---------------------------------------------------------------------------
+# Jupyter (for exploratory notebooks)
+# ---------------------------------------------------------------------------
+jupyter==1.0.0
+ipykernel==6.29.4
+
+# ---------------------------------------------------------------------------
+# Future branches (pre-listed so environment setup is done once)
+# ---------------------------------------------------------------------------
+# MLflow                         – model tracking & registry
+mlflow==2.13.2
+
+# PySpark + Delta Lake            – data platform
+pyspark==3.5.1
+delta-spark==3.2.0
+
+# Scikit-learn                   – baseline models
+scikit-learn==1.5.0
+
+# Feature engineering
+feature-engine==1.8.1
+
+# Visualisation
+matplotlib==3.9.0
+seaborn==0.13.2
+plotly==5.22.0
+
+# Dashboard
+streamlit==1.35.0
+
+# Data validation
+great-expectations==0.18.15
+
+# Utilities
+tqdm==4.66.4
+python-dotenv==1.0.1

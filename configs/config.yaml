@@ -1,0 +1,74 @@
+# =============================================================================
+# config.yaml
+# Project-level configuration for the Retail Sales Forecasting MLOps platform.
+# All runtime parameters are centralised here so that no values are hardcoded
+# in Python source files.  Change a value here and every module picks it up
+# automatically.
+# =============================================================================
+
+project:
+  name: "Retail Sales Forecasting MLOps"
+  version: "1.0.0"
+  environment: "development"   # development | staging | production
+
+# ---------------------------------------------------------------------------
+# Random seed – ensures reproducible dataset generation across all modules
+# ---------------------------------------------------------------------------
+random_seed: 42
+
+# ---------------------------------------------------------------------------
+# Date range used by all time-series generators
+# ---------------------------------------------------------------------------
+date_range:
+  start_date: "2022-01-01"
+  end_date:   "2024-12-31"
+
+# ---------------------------------------------------------------------------
+# Record counts for each synthetic dataset
+# ---------------------------------------------------------------------------
+data_generation:
+  num_stores:     50
+  num_products:   200
+  num_customers:  5000
+  num_suppliers:  30
+  num_sales:      100000
+  num_inventory:  50000
+  num_promotions: 500
+
+# ---------------------------------------------------------------------------
+# Output paths (relative to repository root)
+# ---------------------------------------------------------------------------
+paths:
+  raw_data_dir:          "data/raw"
+  processed_data_dir:    "data/processed"
+  feature_store_dir:     "data/feature_store"
+  logs_dir:              "logs"
+  configs_dir:           "configs"
+
+# ---------------------------------------------------------------------------
+# File names for each generated dataset
+# ---------------------------------------------------------------------------
+output_files:
+  products:   "products.csv"
+  stores:     "stores.csv"
+  customers:  "customers.csv"
+  suppliers:  "suppliers.csv"
+  sales:      "sales.csv"
+  inventory:  "inventory.csv"
+  promotions: "promotions.csv"
+  holidays:   "holidays.csv"
+
+# ---------------------------------------------------------------------------
+# CSV export settings
+# ---------------------------------------------------------------------------
+csv:
+  delimiter: ","
+  encoding:  "utf-8"
+  index:     false          # do not write the DataFrame row-index to CSV
+
+# ---------------------------------------------------------------------------
+# Logging – top-level switch; detail is in logging.yaml
+# ---------------------------------------------------------------------------
+logging:
+  config_file: "configs/logging.yaml"
+  default_level: "INFO"
